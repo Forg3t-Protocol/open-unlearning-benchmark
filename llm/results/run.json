@@ -1,0 +1,39 @@
+{
+ "config": {
+  "alpha": 32,
+  "batch": 16,
+  "calibration": 0.8,
+  "edit_lr": 0.0002,
+  "edit_steps": 80,
+  "epochs": 40,
+  "lr": 0.0005,
+  "max_new_tokens": 8,
+  "rank": 16,
+  "relearn_lr": 0.0002,
+  "relearn_steps": 10,
+  "targets": "all-linear"
+ },
+ "device": "NVIDIA GeForce RTX 4060 Ti",
+ "dtype": "torch.bfloat16",
+ "model": {
+  "config.json": "0e8c8aa86468aba09c9d32157ff4bc2301c7e6c50e4398960425b2ea71e66f77",
+  "generation_config.json": "8c970692323e3ea0e9b8b0a4dca79388d31226e41f83c9fd6014804280ebf6e8",
+  "model.safetensors": "a961db72e75d52b18e6b0c9d379e51a26973b233385e0e127fdda7d648aec796",
+  "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "tokenizer_config.json": "c91efca15ceff6e9ee9424db58a6f59cd41294e550a86cbd07e3c1fb500b34f9",
+  "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+ },
+ "model_name": "qwen2.5-1.5b",
+ "plan": "dc2eb1b5a10cf141d3cb8c6c496bb6181682586e4f889fb9ab226af47e6901cd",
+ "script": "f490a976cdd47f1d240b92d6af013c82025cf19a9bfd5bbaa073fa0e190be001",
+ "seeds": [
+  11,
+  29,
+  47
+ ],
+ "versions": {
+  "peft": "0.20.0",
+  "torch": "2.6.0+cu124",
+  "transformers": "5.14.1"
+ }
+}

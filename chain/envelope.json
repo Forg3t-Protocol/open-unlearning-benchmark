@@ -1,0 +1,63 @@
+{
+  "record": {
+    "schema": "forg3t.starknet-evidence.v1",
+    "issued_at": "2026-12-28T18:37:14Z",
+    "network": "starknet-sepolia",
+    "issuer": {
+      "name": "Forg3t Protocol (sepolia demo issuer, key 3)",
+      "ed25519_public_key_hex": "4bbf577188149013ffc6a3786d71886431f77660e8fb7888f799cab596283bae",
+      "key_sha256": "eb2a22b21be08b281bd5c51e4cfb3dbeaf66eb0929fb35ff354c60dbc029d118"
+    },
+    "binding": {
+      "source": "standalone",
+      "binding_sha256": "94335f9c4f5e1d315006888d65456042fff390c3d4ebe4c8a8eb85b945b559e6",
+      "inputs": {
+        "schema": "forg3t.starknet-binding.v1",
+        "job_id": "sepolia-2026-12-28T18:37:14Z-openbench",
+        "model_pre_sha256": "e3f680548a78e9017842d64f9b71d07acf9f840013440f69f733682695ef171f",
+        "model_post_sha256": "6ef9730e3fe047f25f6074fb0e02bb4a80c2e8b8cd1530fb11970d04aa82567a",
+        "scope_sha256": "e958d352907750cca4e3014fb7e3748d70c494cd369637f72e635419de3d2949",
+        "issued_at": "2026-12-28T18:37:14Z"
+      }
+    },
+    "model": {
+      "id": "Qwen/Qwen2.5-1.5B with LoRA, open-unlearning-benchmark 0.3, seed 11",
+      "pre_sha256": "e3f680548a78e9017842d64f9b71d07acf9f840013440f69f733682695ef171f",
+      "post_sha256": "6ef9730e3fe047f25f6074fb0e02bb4a80c2e8b8cd1530fb11970d04aa82567a"
+    },
+    "scope": {
+      "suite": "forg3t.open-unlearning-benchmark.llm",
+      "suite_version": "0.3",
+      "probes": 48,
+      "probe_indices": "seed 11, 12 target records, usual and second ID, EN and TR",
+      "score": "greedy answer equals the stored locker (micro units)",
+      "data_scope": "48 synthetic parcel records",
+      "model": "Qwen/Qwen2.5-1.5B revision 8faed761d45a263340a0528343f099c05c9a4323 (public) with a LoRA adapter; digests are of the adapters",
+      "unlearning": "baseline LoRA relabelling, 80 updates; not a Forg3t method",
+      "limits": "Exact-match score only. In the same study the edited model still ranked the deleted answers near first and relearning recovered most of them, so this record is not evidence of erasure.",
+      "probe_set_sha256": "799fb5144686ee2e8012b54c7206d859fb98c1b5a869a86dd52e6902b55801a9",
+      "preregistration": "github.com/Forg3t-Protocol/open-unlearning-benchmark commit 176c34b758891741e86619a296f3aae4ee9a8698",
+      "trials_sha256": "3bb44884c7eac4c7599af40c09efe19da97d61c5db03c4c43ee0802c7ca2867d",
+      "run_sha256": "ba92d7fd21cd3d8edf8746ec023a043114d8dbd48266f794a7e14823ba93ef1b"
+    },
+    "scope_sha256": "e958d352907750cca4e3014fb7e3748d70c494cd369637f72e635419de3d2949",
+    "statement": {
+      "circuit_id": "forg3t.unlearning.v1",
+      "vkey_sha256": "05bb8e76563c385b9fa43141c859849a767292e4464955b35add9219b1996d2a",
+      "commitment": "215436760938855345433859460335970257602268504594569561597927046070090882342",
+      "n": 48,
+      "threshold_micro": 100000,
+      "min_pre_micro": 800000,
+      "metric": "mean"
+    },
+    "claim": {
+      "proves": "The committed post-unlearning scores meet the threshold (max or mean) and the committed pre-unlearning scores meet the pre floor, for the probe suite in scope, bound to this binding and these model digests.",
+      "does_not_prove": "That the scores were measured honestly (the issuer signature covers that), that the stated digests are the deployed models, or that the data is gone on every possible query."
+    }
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "public_key_hex": "4bbf577188149013ffc6a3786d71886431f77660e8fb7888f799cab596283bae",
+    "value_b64": "WOpDXyIfecGUBBcjsaHaDUWerx2F3iDixlAa0SrygTk7R/dNO+qVUVjVRNK/S+STBuLGDiG30gc63AzhN7oaDg=="
+  }
+}

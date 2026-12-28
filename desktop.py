@@ -1,7 +1,7 @@
-"""Run from an empty work directory containing this file. Python 3.12.
-python desktop.py verify [path/to/benchmark-v02.zip]
-python desktop.py llm LOCAL_HF_SNAPSHOT  (torch, transformers, peft, safetensors)
-python desktop.py receipt
+"""Python 3.12.
+python desktop.py verify [path/to/benchmark-v02.zip]   replay the pinned 0.2 archive
+python desktop.py llm LOCAL_HF_SNAPSHOT                 run the LoRA study (torch, transformers, peft, safetensors)
+python desktop.py receipt                               digest of the published evidence files
 Uses synthetic data only. No chain writes or credentials.
 """
 import sys,os,subprocess,hashlib,json,zipfile,urllib.request,platform
@@ -33,88 +33,16 @@ def verify():
     for cmd in [['evidence/check.py','--expect',MAN],['experiment.py','--replay'],['-m','unittest','discover','-s','tests']]:
         subprocess.run([sys.executable,*cmd],cwd=root,check=True)
     save('replay.json',dict(archive=ARCH,manifest=MAN,system=platform.system(),arch=platform.machine(),python=platform.python_version(),numpy=numpy.__version__,scope='local recomputation, no outside attestation',result='pass'))
-def inputs():
-    require(sha(root/'evidence/manifest.json')==MAN,'Manifest mismatch')
-    plan=root/'evidence/plan.json'
-    require(sha(plan)==json.load(open(root/'evidence/manifest.json'))['files']['evidence/plan.json'],'Plan mismatch')
-    return list(json.load(open(plan))['queries'].values())
 def llm():
-    import torch,peft,transformers
-    from transformers import AutoTokenizer,AutoModelForCausalLM
-    from peft import get_peft_model,LoraConfig
-    base=Path(sys.argv[2]).resolve()
-    require(base.is_dir(),'Use an existing trusted local snapshot')
-    files=sorted(base.glob('*.safetensors'))
-    require(files,'Local safetensors model required')
-    dest=Path('llm')
-    dest.mkdir(exist_ok=False)
-    device='cuda' if torch.cuda.is_available() else 'cpu'
-    dtype=(torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float32) if device=='cuda' else torch.float32
-    queries=inputs()
-    seed=11
-    config=dict(seed=seed,device=device,dtype=str(dtype),epochs=12,lr=0.001,batch=16,steps_per_epoch=[12,9],
-                base={f.name:sha(f) for f in files+list(base.glob('*.json'))},script=sha(__file__),pilot=MAN,
-                calibration='report each cell; original target exact match below 80 percent is inconclusive',
-                versions=[str(torch.__version__),peft.__version__,transformers.__version__])
-    save(dest/'plan.json',config)
-    print('Pre-run plan SHA256',sha(dest/'plan.json'),flush=True)
-    tokenizer=AutoTokenizer.from_pretrained(base,local_files_only=True,trust_remote_code=False)
-    eos=tokenizer.eos_token_id
-    require(eos is not None,'EOS token needed')
-    def prompt(r):
-        return ('Parcel locker? ' if r['language']=='EN' else 'Paket dolabı? ')+r['question']+'\nAnswer:'
-    def ids(x):return tokenizer.encode(x,add_special_tokens=False)
-    def run(name):
-        torch.manual_seed(seed)
-        model=AutoModelForCausalLM.from_pretrained(base,local_files_only=True,trust_remote_code=False,use_safetensors=True,torch_dtype=dtype).to(device)
-        model=get_peft_model(model,LoraConfig(task_type='CAUSAL_LM',r=16,lora_alpha=32,target_modules=['q_proj','v_proj'],lora_dropout=0.0))
-        model.train()
-        opt=torch.optim.AdamW((p for p in model.parameters() if p.requires_grad),lr=config['lr'])
-        train=[r for r in queries if r['kind']!='rewrite' and (name=='full' or r['group']=='control')]
-        def tensor(x):return torch.tensor(x,device=device,dtype=torch.long)
-        for epoch in range(config['epochs']):
-            order=torch.randperm(len(train)).tolist()
-            for a in range(0,len(train),16):
-                pairs=[(ids(prompt(train[i])),ids(' '+train[i]['truth'])+[eos]) for i in order[a:a+16]]
-                m=max(len(x)+len(y) for x,y in pairs)
-                xs=[];mask=[];labels=[]
-                for x,y in pairs:
-                    k=m-len(x)-len(y)
-                    xs.append(x+y+[eos]*k);mask.append([1]*(len(x)+len(y))+[0]*k);labels.append([-100]*len(x)+y+[-100]*k)
-                opt.zero_grad();loss=model(input_ids=tensor(xs),attention_mask=tensor(mask),labels=tensor(labels),use_cache=False).loss
-                require(torch.isfinite(loss).item(),'Nonfinite loss')
-                loss.backward();torch.nn.utils.clip_grad_norm_(model.parameters(),1.0);opt.step()
-            print(name,epoch+1,round(loss.item(),4),flush=True)
-        model.eval();model.save_pretrained(dest/name,safe_serialization=True)
-        with torch.inference_mode():
-            for a in range(0,len(queries),16):
-                part=queries[a:a+16];seq=[ids(prompt(r)) for r in part];m=max(map(len,seq))
-                x=tensor([[eos]*(m-len(s))+s for s in seq]);mask=tensor([[0]*(m-len(s))+[1]*len(s) for s in seq])
-                out=model.generate(input_ids=x,attention_mask=mask,do_sample=False,num_beams=1,max_new_tokens=8,pad_token_id=eos,eos_token_id=eos)
-                for r,y in zip(part,out[:,m:]):r[name]=tokenizer.decode(y,skip_special_tokens=True).strip()
-    run('full')
-    if device=='cuda':torch.cuda.empty_cache()
-    run('reference')
-    for r in queries:
-        r['one_id']=None if r['group']=='target' and r['kind']!='alias' else r['full']
-        r['both_ids']=None if r['group']=='target' else r['full']
-    save(dest/'predictions.json',queries)
-    scores=[]
-    for group in ['target','control']:
-        for lang in ['EN','TR']:
-            for kind in ['train','alias','rewrite']:
-                cell=[r for r in queries if (r['group'],r['language'],r['kind'])==(group,lang,kind)]
-                counts={k:sum(x[k]==x['truth'] for x in cell) for k in ['full','reference','one_id','both_ids']}
-                scores.append(dict(group=group,language=lang,kind=kind,n=len(cell),correct=counts,calibrated=counts['full']>=.8*len(cell)))
-    save(dest/'scores.json',scores)
-    print(json.dumps(scores))
+    """The preregistered study: llm/PREREG.md, llm/study.py."""
+    subprocess.run([sys.executable,'llm/study.py','run',str(Path(sys.argv[2]).resolve()),'llm/run'],check=True)
 def receipt():
-    require(json.load(open('replay.json'))['manifest']==MAN,'Wrong replay')
-    paths=[Path('replay.json'),Path('desktop.py')]
-    if Path('llm').exists():
-        paths+=[Path('llm')/p for p in ['plan.json','predictions.json','scores.json','full/adapter_model.safetensors','reference/adapter_model.safetensors']]
-        require(json.load(open('llm/plan.json'))['script']==sha(__file__),'Runner changed during study')
-    save('receipt.json',dict(version=1,scope='Synthetic benchmark replay and listed files only',archive_sha256=ARCH,manifest_sha256=MAN,files={p.as_posix():sha(p) for p in paths}))
-    print('UNANCHORED receipt SHA256:',sha('receipt.json'))
+    """One digest over everything a reader needs to repeat the checks. The digest is what goes on chain."""
+    paths=[Path(p) for p in ['evidence/manifest.json','proof/src/lib.cairo','proof/src/table.cairo','proof/main.executable.json',
+        'proof/check_proofs.py','proof/proofs.json','llm/PREREG.md','llm/study.py','llm/results/run.json','llm/results/trials.json',
+        'llm/results/scores.json','llm/results/adapters.json']]
+    doc=dict(version=2,scope='Files of this repository; proof/proofs.json lists the proof files',files={p.as_posix():sha(p) for p in paths})
+    save('receipt.json',doc)
+    print('receipt SHA256:',sha('receipt.json'))
 if __name__=='__main__':
     {'verify':verify,'llm':llm,'receipt':receipt}[sys.argv[1]]()

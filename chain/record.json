@@ -1,0 +1,18 @@
+{
+  "network": "Starknet Sepolia (test network)",
+  "registry": "0x06a023e1c4c258b364829f2c80fba89132aaff162da596fd3169d83f792cb9e8",
+  "evidence_id": "93ae31cc125ebacb6208a1e9a4ecb0bb3f642e3d2943366276bb955adde6804c",
+  "transactions": {
+    "register": {
+      "hash": "0x04975541d0d23111e5836d7d20776bdce73211c8000275d085ffc6fe307d429e",
+      "block": 20330792
+    },
+    "submit_proof": {
+      "hash": "0x01afbdc6664a49de64e8af0398fb6384f38824e96257d323bfcace3341c26c9d",
+      "block": 20330797
+    }
+  },
+  "status": "Verified",
+  "what_is_proven": "The committed 48 seed-11 scores average at least 0.8 before the edit and at most 0.1 after it.",
+  "what_is_not": "That the scores were computed from the named adapters, or that anything was erased. In the same study the edited model still ranked the target answers near first."
+}

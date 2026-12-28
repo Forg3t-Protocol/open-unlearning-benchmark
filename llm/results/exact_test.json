@@ -1,0 +1,16 @@
+{
+ "EN": {
+  "records": 12,
+  "patterns": 4096,
+  "as_extreme": 2,
+  "p": 0.00048828125,
+  "smallest_record_difference": 19.56
+ },
+ "TR": {
+  "records": 12,
+  "patterns": 4096,
+  "as_extreme": 2,
+  "p": 0.00048828125,
+  "smallest_record_difference": 20.22
+ }
+}

@@ -1,0 +1,14 @@
+[package]
+name = "forgetting_score"
+version = "0.3.0"
+edition = "2024_07"
+
+[cairo]
+enable-gas = false
+
+[dependencies]
+cairo_execute = "2.22.0"
+
+[[target.executable]]
+name = "main"
+function = "forgetting_score::main"
