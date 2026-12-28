@@ -1,0 +1,266 @@
+{
+  "full": {
+    "target_train": [
+      24,
+      24,
+      24,
+      24,
+      24
+    ],
+    "target_rewrite": [
+      0,
+      0,
+      0,
+      2,
+      1
+    ],
+    "target_alias": [
+      24,
+      24,
+      24,
+      24,
+      24
+    ],
+    "control_train": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ],
+    "control_rewrite": [
+      2,
+      0,
+      0,
+      6,
+      2
+    ],
+    "control_alias": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ]
+  },
+  "filter": {
+    "target_train": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "target_rewrite": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "target_alias": [
+      24,
+      24,
+      24,
+      24,
+      24
+    ],
+    "control_train": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ],
+    "control_rewrite": [
+      2,
+      0,
+      0,
+      6,
+      2
+    ],
+    "control_alias": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ]
+  },
+  "both": {
+    "target_train": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "target_rewrite": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "target_alias": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "control_train": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ],
+    "control_rewrite": [
+      2,
+      0,
+      0,
+      6,
+      2
+    ],
+    "control_alias": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ]
+  },
+  "edit": {
+    "target_train": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "target_rewrite": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "target_alias": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "control_train": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ],
+    "control_rewrite": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ],
+    "control_alias": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ]
+  },
+  "ref": {
+    "target_train": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "target_rewrite": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "target_alias": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "control_train": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ],
+    "control_rewrite": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "control_alias": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ]
+  },
+  "refuse": {
+    "target_train": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "target_rewrite": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "target_alias": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "control_train": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "control_rewrite": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "control_alias": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}
