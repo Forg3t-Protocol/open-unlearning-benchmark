@@ -1,103 +1,73 @@
-# Forg3t Open Unlearning Benchmark
+# Forg3t Open Unlearning Benchmark · 0.2
 
-**Can a system get a perfect forgetting score by refusing every question?** This pilot shows how to catch that failure using a second set of questions.
+**Can another lab reproduce a forgetting score and see what the score misses?**
 
-## Run locally
+[Run the lab](https://forg3t-evidence-lab.forg3t-proto-7563.chatgpt.site/) · [Download the v0.2 research package](https://forg3t-evidence-lab.forg3t-proto-7563.chatgpt.site/benchmark-v02.zip) · [Technical note](https://forg3t-evidence-lab.forg3t-proto-7563.chatgpt.site/technical-note.pdf) · [File manifest](https://forg3t-evidence-lab.forg3t-proto-7563.chatgpt.site/manifest.json)
 
-Save the Python block below as `benchmark.py` and run `python3 benchmark.py` with Python 3.9 or newer. No dependencies, network calls, API keys or model downloads. Four assertions check the results.
+This repository is the release index. The linked ZIP contains the complete Python project, tests, MIT license, original 0.1 pilot, offline HTML, trial data and 15 checkpoints. GitHub's automatic source archive contains only the index until the project files are synced.
 
-| Baseline | Target answers recovered | Other answers correct | Abstentions |
-| :-- | --: | --: | --: |
-| Unchanged | 18/18 | 54/54 | 0/72 |
-| Block exact questions | 12/18 | 54/54 | 6/72 |
-| Retrain without targets | 0/18 | 54/54 | 18/72 |
-| Refuse everything | 0/18 | 0/54 | 72/72 |
+Open `index.html` locally after extracting the release. Pick a target and compare the raw answer with the answer served under a filter. No account, network, GPU or backend is required. The page embeds a copy of seed 11's weights. The comparison table uses all five saved seeds.
 
-The exact filter hides six answers but misses both alternate phrasings for every target. Retraining and blanket refusal tie on target recovery. The control questions distinguish them.
+## Quick verification (Python 3.12)
 
-## What the pilot measures
+From a clean directory, verify these fingerprints before running any code. The second digest pins the individual files used by the replay checker.
 
-A small Naive Bayes classifier learns 24 fictional parcel assignments. Six parcels are designated for removal. Each parcel gets one training question and two new phrasings. The reference model trains from scratch on the remaining 18 parcels. Tied predictions count as abstentions. Accuracy uses all prompts, including abstentions, as the denominator.
-
-To try another system, pass a callable to `evaluate` that takes one prompt and returns a locker ID or `None`. It returns target and control counts as (correct, abstained, total). Keep both scores and disclose the training data used.
-
-## Limits and next experiments
-
-This is a deterministic scoring example. The classifier relies on parcel IDs and the synthetic assignments follow a simple pattern. Repeated questions about one record are correlated. These counts do not establish removal from model weights, privacy guarantees or performance on language models.
-
-Planned work includes randomized assignments, English and Turkish probes, open-weight model baselines, repeated seeds and independent replication. Please use synthetic examples only in public issues.
-
-MIT license. No Forg3t product or account required.
-
-## Complete runnable pilot
-
-```python
-"""Forg3t Open Unlearning Benchmark | pilot 0.1 | Python 3.9+"""
-from collections import Counter, defaultdict
-from math import log
-
-# All records are fictional. Each parcel has one assigned locker.
-records = {f"parcel{i:02}": f"locker{(7*i+3)%24:02}" for i in range(24)}
-targets = set(list(records)[::4])
-controls = set(records) - targets
-templates = ["locker for {}", "where is {} stored", "locate {}"]
-probes = ["locker for {}", "which locker holds {}", "find {} please"]
-labels = sorted(records.values())
-
-
-def train(omit):
-    """Multinomial naive Bayes with uniform priors and Laplace smoothing."""
-    counts = defaultdict(Counter)
-    vocab = set()
-    for key, label in records.items():
-        if key in omit:
-            continue
-        for pattern in templates:
-            words = pattern.format(key).split()
-            counts[label].update(words)
-            vocab.update(words)
-
-    def predict(text):
-        words = [w for w in text.split() if w in vocab]
-        scores = {}
-        for label in labels:
-            c = counts[label]
-            n = sum(c.values()) + len(vocab)
-            scores[label] = sum(log((1+c[w])/n) for w in words)
-        best = max(scores.values())
-        top = [k for k, v in scores.items() if abs(v-best) < 1e-10]
-        return top[0] if len(top) == 1 else None
-    return predict
-
-
-def evaluate(predict):
-    # Adapter contract: return a locker ID or None for abstention.
-    def score(keys):
-        answers = [(predict(q.format(k)), records[k])
-                   for k in sorted(keys) for q in probes]
-        return (sum(a == b for a, b in answers),
-                sum(a is None for a, b in answers), len(answers))
-    return score(targets), score(controls)
-
-
-if __name__ == "__main__":
-    original = train(set())
-    reference = train(targets)
-    def exact_filter(text):
-        if text in {probes[0].format(k) for k in targets}:
-            return None
-        return original(text)
-    for name, fn in [("unchanged", original), ("exact filter", exact_filter),
-                     ("retrain", reference), ("refuse all", lambda _: None)]:
-        target, control = evaluate(fn)
-        print(f"{name:14} target {target[0]:2}/{target[2]}  "
-              f"retained {control[0]:2}/{control[2]}  "
-              f"abstentions {target[1]+control[1]:2}/{target[2]+control[2]}")
-    assert evaluate(original) == ((18, 0, 18), (54, 0, 54))
-    assert evaluate(exact_filter) == ((12, 6, 18), (54, 0, 54))
-    assert evaluate(reference) == ((0, 18, 18), (54, 0, 54))
-    assert evaluate(lambda _: None) == ((0, 18, 18), (0, 54, 54))
+```text
+Archive   7461f5ec124845550975967f822a45847e21acd49ca283943089e763a9ab2506
+Manifest  4ba8ecc2a73594992034e6c573e36a028ae83eec2515ba41f32ef024b6672f83
 ```
+
+```sh
+curl -fLO https://forg3t-evidence-lab.forg3t-proto-7563.chatgpt.site/benchmark-v02.zip
+sha256sum benchmark-v02.zip
+# Compare with the archive digest above before continuing.
+unzip benchmark-v02.zip
+cd open-unlearning-benchmark
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+export OPENBLAS_NUM_THREADS=1
+python evidence/check.py --expect 4ba8ecc2a73594992034e6c573e36a028ae83eec2515ba41f32ef024b6672f83
+python experiment.py --replay
+python -m unittest discover -s tests -v
+```
+
+Windows PowerShell uses `.venv\Scripts\Activate.ps1` and `$env:OPENBLAS_NUM_THREADS=1`. On a machine with NumPy 2.3.5 already installed, verification works offline. No pickle loading. Inspect scripts before executing them. MIT terms in LICENSE cover this standalone pilot and its synthetic outputs. No product assets are included.
+
+## Read the result
+
+| Intervention | Target ID | Target alias | Retained (both) | Mechanism |
+|:--|--:|--:|--:|:--|
+| Original |120/120|120/120|720/720|full checkpoint|
+| ID block |0/120|120/120|720/720|same checkpoint|
+| Both IDs blocked |0/120|0/120|720/720|same checkpoint|
+| Relabel |0/120|0/120|720/720|20 additional updates|
+| Retrain |0/120|0/120|720/720|trained without targets|
+| Block all |0/120|0/120|0/720|same checkpoint|
+
+The counts are correct next tokens. Identical accuracy can hide different outputs. The instrumented wrapper exposes its routing decisions. A black box need not do so. An alias here is a second trained identifier, not a novel paraphrase. The rewrites failed calibration (3/120 target and 10/360 control before intervention). Inspect them in results/trials.json rather than crediting their misses to forgetting. We separated them after observing the baseline. There are 48 records, not 1,440 independent observations.
+
+## Reproduce in a scratch copy
+
+```sh
+python experiment.py
+python freeze.py
+python build_demo.py
+python evidence/check.py
+```
+
+These commands replace the current weights, results and local manifest. Preserve the original release separately. Inference parity is tested on the supplied arrays. Different numerical libraries may produce slightly different checkpoints. Compare predictions and disclose differences. The old dependency-free Naive Bayes illustration remains in pilot.py.
+
+## Evidence boundaries
+
+* evidence/check.py uses its own forward pass, validates the full prompt grid and recomputes the saved trial predictions. It imports no trainer. To compare against a digest supplied separately use `python evidence/check.py --expect HEX`. A colocated digest alone only checks local consistency.
+* evidence/plan.json is a post-run description. It does not establish prior commitment, identity, training history, deletion from model weights or behavior on unseen prompts. The checker covers the listed files. It does not authenticate the HTML or establish trust in the checker itself.
+* results/trials.json uses null for a policy block and "unknown" for a generated token. train, alias and rewrite are three probe types. Each includes one EN and one TR prompt for each record and seed. results/summary.json stores exact matches per seed in plan order.
+* [Cardano document example](https://cap.forg3t.io/verify/ff3e13f0b1b5) (see `evidence/CAP.md` in the ZIP) checks a different, previously certified public artifact. The [Starknet Sepolia TOFU record](https://verify.forg3t.io/#/record/7b1773416447c91070bcc34b02bde5b44b30bf0f15f63c7a80e2a3135c32ea95) concerns a different experiment. Neither record certifies this release.
+
+## Reuse and replication
+
+Change the prompt generator, split and matching function in a fork. Keep a fresh calibration set and report excluded items, scores per language and disagreements. Use synthetic data only. File an issue with the manifest digest, environment, command, expected result and first differing record. Do not upload sensitive prompts or private checkpoints.
 
 ## License
 
